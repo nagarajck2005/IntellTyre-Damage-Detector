@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IntellTyre | Bench demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f4;color:#172f38;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:32px 20px 40px}header{margin-bottom:24px}h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:10px 0}h2{font-size:18px;margin:0 0 12px}.eyebrow{font-size:12px;letter-spacing:.1em;font-weight:700;color:#166f71}section{background:white;border:1px solid #cbdcde;border-radius:12px;padding:22px;margin:16px 0}.lcd{background:#18362e;color:#c8f3ad;padding:20px;border-radius:8px;font:700 20px/1.7 monospace;overflow-wrap:anywhere}.lcd strong{font-size:clamp(20px,5vw,30px)}label{display:block;margin:15px 0 7px}input[type=range]{width:100%;accent-color:#146f74}input[type=number]{width:145px;padding:8px;border:1px solid #8da4a8;border-radius:6px;font:inherit}input[type=checkbox]{accent-color:#146f74;width:18px;height:18px;vertical-align:middle}button{padding:9px 15px;border:1px solid #8da4a8;border-radius:6px;background:white;color:#172f38;font:inherit;cursor:pointer}.status{font-weight:700;color:#186448}.alert{color:#9d3d18}small,footer{color:#52686e}footer{font-size:13px}#readout{font-variant-numeric:tabular-nums}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}</style></head>
+<body><main><header><div class="eyebrow">ACADEMIC BENCH DEMONSTRATION</div><h1>IntellTyre Damage Detector</h1><p>Explore the revised pressure and metal-indication logic. All values are simulated; no physical sensor is connected.</p></header>
+<section><h2>LCD preview</h2><div class="lcd" role="status" aria-live="polite"><strong id="readout">14.696 PSI abs</strong><div id="message">NORMAL (DEMO)</div></div><p>Buzzer: <span id="buzzer" class="status">OFF</span></p><small>Nominal 13 PSI absolute demonstration threshold (89,632 Pa integer boundary).</small></section>
+<section><h2>Simulated inputs</h2><label for="slider">Absolute pressure (Pa)</label><input id="slider" type="range" min="0" max="120000" step="1" value="101325"><div class="controls"><label for="pa">Exact Pa value</label><input id="pa" type="number" min="-10000" max="200000" step="1" value="101325"></div><label><input id="ready" type="checkbox" checked> Pressure sensor available</label><label><input id="metal" type="checkbox"> Metal indication present</label><button id="reset" type="button">Reset demo</button></section>
+<footer>Valid numerical range: 30,000–110,000 Pa. BMP180 is a barometric sensor, not a tyre-pressure sensor. Metal proximity is not proof of a puncture. This demo is not for vehicle use. Rounded PSI is for display only; alert decisions use integer Pa.</footer></main>
+<script>
+function evaluateAlert(pa,ready,metal){
+ const valid=ready&&Number.isInteger(pa)&&pa>=30000&&pa<=110000;
+ const low=valid&&pa<89632;
+ return {valid,low,metal,alarm:!valid||low||metal,message:!valid?(metal?'ERROR + METAL':'CHECK SENSOR'):low&&metal?'BOTH ALERTS':low?'LOW PRESSURE':metal?'METAL DETECTED':'NORMAL (DEMO)'};
+}
+const $=id=>document.getElementById(id);
+function render(){const pa=$('pa').valueAsNumber;const s=evaluateAlert(pa,$('ready').checked,$('metal').checked);$('readout').textContent=s.valid?(pa*0.00014503773773).toFixed(3)+' PSI abs':'BMP180 ERROR';$('message').textContent=s.message;$('buzzer').textContent=s.alarm?'ON':'OFF';$('buzzer').className=s.alarm?'status alert':'status';}
+$('slider').addEventListener('input',()=>{$('pa').value=$('slider').value;render();});
+$('pa').addEventListener('input',()=>{if(Number.isFinite($('pa').valueAsNumber))$('slider').value=$('pa').value;render();});
+for(const id of ['ready','metal'])$(id).addEventListener('change',render);
+$('reset').addEventListener('click',()=>{$('pa').value=$('slider').value=101325;$('ready').checked=true;$('metal').checked=false;render();});render();
+</script></body></html>
