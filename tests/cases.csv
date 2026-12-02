@@ -1,0 +1,15 @@
+name,pa,ready,metal,valid,low,alarm,message
+normal,101325,1,0,1,0,0,NORMAL (DEMO)
+low,80000,1,0,1,1,1,LOW PRESSURE
+metal,101325,1,1,1,0,1,METAL DETECTED
+both,80000,1,1,1,1,1,BOTH ALERTS
+boundary_below,89631,1,0,1,1,1,LOW PRESSURE
+boundary_at,89632,1,0,1,0,0,NORMAL (DEMO)
+minimum,30000,1,0,1,1,1,LOW PRESSURE
+maximum,110000,1,0,1,0,0,NORMAL (DEMO)
+under_range,29999,1,0,0,0,1,CHECK SENSOR
+above_range,110001,1,0,0,0,1,CHECK SENSOR
+missing,101325,0,0,0,0,1,CHECK SENSOR
+missing_metal,101325,0,1,0,0,1,ERROR + METAL
+zero,0,1,0,0,0,1,CHECK SENSOR
+negative,-1,1,1,0,0,1,ERROR + METAL
